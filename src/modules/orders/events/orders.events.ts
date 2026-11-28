@@ -1,8 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
 
-import { PaymentResponse } from 'mercadopago/dist/clients/payment/commonTypes';
-
+import { PaymentNotification } from '@modules/payments/interfaces/payment-gateway.interface';
 import { NotificationsService } from '@modules/notifications/notifications.service';
 import { orderApproved } from '@modules/notifications/templates/email/order-approved';
 import { ProductsService } from '@modules/products/products.service';
@@ -18,8 +17,8 @@ export class OrdersEvents {
     private readonly notificationsService: NotificationsService,
   ) {}
   @OnEvent('payment.completed', { async: true })
-  async handlePaymentCompletedEvent(payload: PaymentResponse) {
-    const order = await this.ordersService.findOne(payload.external_reference!);
+  async handlePaymentCompletedEvent(payload: PaymentNotification) {
+    const order = await this.ordersService.findOne(payload.reference);
 
     if (order.status === OrderStatus.PAID) return;
 

@@ -1,63 +1,40 @@
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 
-import { EventEmitter2 } from '@nestjs/event-emitter';
-
-import { MercadoPagoConfig, Payment, Preference } from 'mercadopago';
-import { PreferenceResponse } from 'mercadopago/dist/clients/preference/commonTypes';
-import { envs } from '../config';
-import { Items } from 'mercadopago/dist/clients/commonTypes';
+import {
+  PaymentItem,
+  PaymentNotification,
+} from './interfaces/payment-gateway.interface';
+import { PaymentGatewayFactory } from './payment-gateway.factory';
 
 @Injectable()
 export class PaymentsService {
-  constructor(private readonly eventEmitter: EventEmitter2) {}
+  private readonly logger = new Logger(PaymentsService.name);
 
-  private readonly client = new MercadoPagoConfig({
-    accessToken: envs.mercadoPagoAccessToken,
-    options: { timeout: 5000 },
-  });
+  constructor(private readonly gatewayFactory: PaymentGatewayFactory) {}
 
-  private readonly preference = new Preference(this.client);
-  private readonly payment = new Payment(this.client);
+  async create(items: PaymentItem[], orderId: string): Promise<string | null> {
+    const gateway = this.gatewayFactory.getDefault();
 
-  async create(itemsToSale: Items[], orderId: string) {
-    const result: PreferenceResponse = await this.preference.create({
-      body: {
-        items: itemsToSale,
-        external_reference: orderId,
-        notification_url: envs.mercadoPagoUrlWebhook,
-        expires: true,
-        back_urls: {
-          success: 'https://juan-camilo-sanchez-echeverri.github.io/',
-        },
-        auto_return: 'approved',
-      },
-      requestOptions: { timeout: 5000 },
-    });
-
-    if (!result.init_point) {
-      throw new InternalServerErrorException(
-        'Failed to create Mercado Pago preference',
+    if (!gateway) {
+      this.logger.warn(
+        `No payment gateway registered; order ${orderId} is created without a payment URL`,
       );
+
+      return null;
     }
 
-    return result.init_point;
+    return gateway.createCheckout(items, orderId);
   }
 
-  async handleWebhook(data: { resource: string; topic: string }) {
-    if (data.topic === 'payment') {
-      const paymentId = data.resource;
-      const paymentDetails = await this.payment.get({ id: paymentId });
+  async handleWebhook(payload: unknown): Promise<PaymentNotification | null> {
+    const gateway = this.gatewayFactory.getDefault();
 
-      await this.eventEmitter.emitAsync('payment.completed', paymentDetails);
+    if (!gateway) {
+      this.logger.warn('No payment gateway registered; webhook ignored');
+
+      return null;
     }
+
+    return gateway.handleWebhook(payload);
   }
-
-  // async handleWebhook(payment: { 'data.id': string; type: string }) {
-  //   if (payment.type === 'payment') {
-  //     const paymentId = payment['data.id'];
-  //     const paymentDetails = await this.payment.get({ id: paymentId });
-
-  //     await this.eventEmitter.emitAsync('payment.completed', paymentDetails);
-  //   }
-  // }
 }

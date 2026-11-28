@@ -1,8 +1,7 @@
-import { Body, Controller, Post, Query, Get } from '@nestjs/common';
+import { Body, Controller, Get, Post, Query } from '@nestjs/common';
 
 import { Public } from '@common/decorators';
 
-import { PaymentResponse } from './interfaces/payment-response.interface';
 import { PaymentsService } from './payments.service';
 
 @Controller('payments')
@@ -11,7 +10,7 @@ export class PaymentsController {
 
   @Public()
   @Post('webhooks')
-  async handleWebhook(@Body() body: { resource: string; topic: string }) {
+  async handleWebhook(@Body() body: unknown) {
     await this.paymentsService.handleWebhook(body);
 
     return { ok: true };
@@ -19,13 +18,13 @@ export class PaymentsController {
 
   @Public()
   @Get('success')
-  handleSuccess(@Query() query: PaymentResponse) {
+  handleSuccess(@Query() query: Record<string, string>) {
     return { message: 'Payment successful', query };
   }
 
   @Public()
   @Get('failure')
-  handleFailure(@Query() query: PaymentResponse) {
+  handleFailure(@Query() query: Record<string, string>) {
     return { message: 'Payment failed', query };
   }
 }

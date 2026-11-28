@@ -1,10 +1,12 @@
 import { Module } from '@nestjs/common';
-import { PaymentsService } from './payments.service';
+
+import { PaymentGatewayFactory } from './payment-gateway.factory';
 import { PaymentsController } from './payments.controller';
+import { PaymentsService } from './payments.service';
 
 @Module({
   controllers: [PaymentsController],
-  providers: [PaymentsService],
-  exports: [PaymentsService],
+  providers: [PaymentGatewayFactory, PaymentsService],
+  exports: [PaymentGatewayFactory, PaymentsService],
 })
 export class PaymentsModule {}
