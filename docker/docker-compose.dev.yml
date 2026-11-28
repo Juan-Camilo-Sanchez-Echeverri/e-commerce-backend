@@ -6,7 +6,7 @@ services:
     ports:
       - '127.0.0.1:27017:27017'
     volumes:
-      - '../mongo-dev:/data/db'
+      - '../data-dev/mongo:/data/db'
     command: >
       bash -c "
         mongod --replSet rs0 --bind_ip_all &
@@ -28,7 +28,7 @@ services:
     ports:
       - '127.0.0.1:${REDIS_PORT}:${REDIS_PORT}'
     volumes:
-      - '../redis-dev:/data'
+      - '../data-dev/redis:/data'
     healthcheck:
       test: ['CMD', 'redis-cli', '-a', '${REDIS_PASSWORD}', '--no-auth-warning', 'ping']
       interval: 5s
