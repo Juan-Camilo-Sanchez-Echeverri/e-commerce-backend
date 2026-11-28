@@ -1,6 +1,6 @@
 import { CacheModuleOptions, CacheOptionsFactory } from '@nestjs/cache-manager';
-
 import { createKeyvNonBlocking } from '@keyv/redis';
+import type Keyv from 'keyv' with { 'resolution-mode': 'import' };
 
 import { envs } from './envs';
 
@@ -18,6 +18,8 @@ export class RedisCacheConfig implements CacheOptionsFactory {
       console.error('Keyv Redis error:', error);
     });
 
-    return { stores: [keyvStore] };
+    return {
+      stores: [keyvStore as unknown as Keyv],
+    };
   }
 }
