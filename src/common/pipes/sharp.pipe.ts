@@ -1,13 +1,14 @@
 import { BadRequestException, Injectable, PipeTransform } from '@nestjs/common';
 import { mkdirSync, unlinkSync } from 'fs';
 import * as path from 'path';
-import * as sharp from 'sharp';
+import sharp from 'sharp';
 import { v4 as uuid } from 'uuid';
 
 @Injectable()
-export class SharpPipe
-  implements PipeTransform<Express.Multer.File[], Promise<string[]>>
-{
+export class SharpPipe implements PipeTransform<
+  Express.Multer.File[],
+  Promise<string[]>
+> {
   async transform(files: Express.Multer.File[]): Promise<string[]> {
     const outputDir = path.join('uploads/products');
     mkdirSync(outputDir, { recursive: true });

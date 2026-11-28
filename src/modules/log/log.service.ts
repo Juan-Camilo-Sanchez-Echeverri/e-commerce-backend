@@ -2,7 +2,7 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import { Request, Response } from 'express';
 
 import { createLogger, format, transports } from 'winston';
-import * as SlackHook from 'winston-slack-webhook-transport';
+import SlackHook from 'winston-slack-webhook-transport';
 
 import { envs } from '../config';
 import { extractUserFromRequest } from '../../common/helpers';
